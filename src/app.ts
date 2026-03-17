@@ -12,8 +12,6 @@ app.use(accessLogger);
 app.use(errorLogger);
 
 app.use(json());
-
-app.use("/api/v1", loanRouter);
 app.get("/api/v1/health", (req: Request, res: Response) => {
   res.status(HTTP_STATUS.OK).json({
     status: "OK",
@@ -22,6 +20,8 @@ app.get("/api/v1/health", (req: Request, res: Response) => {
     version: "1.0.0"
   });
 });
+app.use("/api/v1", loanRouter);
+
 
 app.use(errorHandler);
 
