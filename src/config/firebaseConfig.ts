@@ -1,10 +1,15 @@
 import admin from "firebase-admin";
+import serviceAccount from './serviceAccountKey.json';
+import { initializeApp, cert, ServiceAccount } from "firebase-admin/app";
+import {getAuth, Auth} from 'firebase-admin/auth';
+import {getFirestore, Firestore} from 'firebase-admin/firestore';
 
-const serviceAccount = require("../../serviceAccountKey.json");
 
-admin.initializeApp({
-    credential: admin.credential.cert(serviceAccount),
+initializeApp({
+    credential: cert(serviceAccount as ServiceAccount),
 });
 
-export const auth = admin.auth();
-export const db = admin.firestore();
+const auth: Auth = getAuth();
+const db: Firestore = getFirestore();
+
+export {db, auth};
