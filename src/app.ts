@@ -4,6 +4,7 @@ import { consoleLogger, accessLogger, errorLogger } from "./api/v1/middleware/lo
 import loanRouter from "./api/v1/routes/loanRoutes";
 import errorHandler from "./api/v1/middleware/errorHandler";
 import { HTTP_STATUS } from "./constants/httpStatus";
+import adminRouter from './api/v1/routes/adminRoutes';
 
 const app: Express = express();
 
@@ -21,6 +22,7 @@ app.get("/api/v1/health", (req: Request, res: Response) => {
   });
 });
 app.use("/api/v1", loanRouter);
+app.use('/api/v1/admin', adminRouter);
 
 
 app.use(errorHandler);
