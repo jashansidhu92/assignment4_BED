@@ -1,41 +1,112 @@
 import { LoanApplication } from "../models/loanModel";
+import * as loanRepository from "../repositories/loanRepository";
 
-let loans: LoanApplication[] = [];
+type CreateLoanInput = {
+    applicant: string;
+    amount: number;
+};
 
-export const createLoan = async (data: any): Promise<LoanApplication> => {
-    const loan: LoanApplication = {
-        id: Date.now().toString(),
-        applicant: data.applicant,
+type UpdateLoanInput = Partial<{
+    applicant: string;
+    amount: number;
+    status: LoanApplication["status"];
+}>;
+
+export const createLoan = async (
+    data: CreateLoanInput
+): Promise<LoanApplication> => {
+    if (!data.applicant || typeof data.applicant !== "string") {
+        throw new Error("Applicant is required");
+    }
+
+    if (typeof data.amount !== "number" || Number.isNaN(data.amount) || data.amount <= 0) {
+        throw new Error("Amount must be a valid number greater than 0");
+    }
+
+    return loanRepository.createLoan({
+        applicant: data.applicant.trim(),
         amount: data.amount,
-        status: "pending",
-        createdAt: new Date(),
-        updatedAt: new Date(),
-    };
-
-    loans.push(loan);
-    return loan;
+    });
 };
 
-export const getAllLoans = async (): Promise<LoanApplication[]> => loans;
-
-export const getLoanById = async (id: string): Promise<LoanApplication> => {
-    const loan = loans.find(l => l.id === id);
-    if (!loan) throw new Error("Loan not found");
-    return loan;
+export const getAllLoans = async (): Promise<LoanApplication[]> => {
+    return loanRepository.getAllLoans();
 };
 
-export const updateLoan = async (id: string, data: any): Promise<LoanApplication> => {
-    const loan = await getLoanById(id);
+export const getLoanById = async (id: number): Promise<LoanApplication> => {
+    if (!Number.isInteger(id) || id <= 0) {
+        throw new Error("Invalid loan id");
+    }
 
-    if (data.applicant !== undefined) loan.applicant = data.applicant;
-    if (data.amount !== undefined) loan.amount = data.amount;
-    if (data.status !== undefined) loan.status = data.status;
+    const loan = await loanRepository.getLoanById(id);
 
-    loan.updatedAt = new Date();
+    if (!loan) {
+        throw new Error("Loan not found");
+    }
 
     return loan;
 };
 
-export const deleteLoan = async (id: string): Promise<void> => {
-    loans = loans.filter(l => l.id !== id);
+export const updateLoan = async (
+    id: number,
+    data: UpdateLoanInput
+): Promise<LoanApplication> => {
+    if (!Number.isInteger(id) || id <= 0) {
+        throw new Error("Invalid loan id");
+    }
+
+    if (
+        data.applicant === undefined &&
+        data.amount === undefined &&
+        data.status === undefined
+    ) {
+        throw new Error("At least one field is required to update");
+    }
+
+    if (data.applicant !== undefined) {
+        if (typeof data.applicant !== "string" || !data.applicant.trim()) {
+            throw new Error("Applicant must be a non-empty string");
+        }
+        data.applicant = data.applicant.trim();
+    }
+
+    if (data.amount !== undefined) {
+        if (typeof data.amount !== "number" || Number.isNaN(data.amount) || data.amount <= 0) {
+            throw new Error("Amount must be a valid number greater than 0");
+        }
+    }
+
+    if (data.status !== undefined) {
+        const allowedStatuses: LoanApplication["status"][] = [
+            "pending",
+            "under_review",
+            "approved",
+            "rejected",
+            "flagged",
+        ];
+
+        if (!allowedStatuses.includes(data.status)) {
+            throw new Error("Invalid loan status");
+        }
+    }
+
+    const updatedLoan = await loanRepository.updateLoan(id, data);
+
+    if (!updatedLoan) {
+        throw new Error("Loan not found");
+    }
+
+    return updatedLoan;
+};
+
+export const deleteLoan = async (id: number): Promise<void> => {
+    if (!Number.isInteger(id) || id <= 0) {
+        throw new Error("Invalid loan id");
+    }
+
+    const deleted = await loanRepository.deleteLoan(id);
+
+    if (!deleted) {
+        throw new Error("Loan not found");
+    }
 };
