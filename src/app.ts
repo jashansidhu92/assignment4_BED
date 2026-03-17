@@ -6,6 +6,7 @@ import errorHandler from "./api/v1/middleware/errorHandler";
 import { HTTP_STATUS } from "./constants/httpStatus";
 import adminRouter from './api/v1/routes/adminRoutes';
 import userRouter from './api/v1/routes/userRoutes';
+import authRouter from './api/v1/routes/authRoutes';
 
 const app: Express = express();
 
@@ -25,6 +26,7 @@ app.get("/api/v1/health", (req: Request, res: Response) => {
 app.use("/api/v1", loanRouter);
 app.use('/api/v1/admin', adminRouter);
 app.use('/api/v1/user', userRouter);
+app.use('/api/v1/auth', authRouter);
 
 
 app.use(errorHandler);
