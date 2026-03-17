@@ -1,25 +1,24 @@
 import { Request, Response, NextFunction } from "express";
-import { auth } from "../../../config/firebaseConfig";
-import { AuthenticationError } from "../errors/errors";
+import { AuthorizationError } from "../errors/errors";
 
-const authenticate = async (req: Request, res: Response, next: NextFunction) => {
-  try {
-    const header = req.headers.authorization;
-    const token = header?.startsWith("Bearer ")
-      ? header.split(" ")[1]
-      : null;
+interface Options {
+  hasRole: string[];
+}
 
-    if (!token) throw new AuthenticationError("No token provided");
+const isAuthorized = (opts: Options) => {
+  return (req: Request, res: Response, next: NextFunction) => {
+    const { role } = res.locals;
 
-    const decoded = await auth.verifyIdToken(token);
+    if (!role) {
+      return next(new AuthorizationError("No role found"));
+    }
 
-    res.locals.uid = decoded.uid;
-    res.locals.role = decoded.role;
+    if (!opts.hasRole.includes(role)) {
+      return next(new AuthorizationError("Insufficient permissions"));
+    }
 
     next();
-  } catch {
-    next(new AuthenticationError("Invalid or expired token"));
-  }
+  };
 };
 
-export default authenticate;
+export default isAuthorized;
