@@ -22,3 +22,13 @@ export class AuthorizationError extends AppError {
     super(message, "FORBIDDEN", HTTP_STATUS.FORBIDDEN);
   }
 }
+
+export class ServiceError extends AppError {
+    constructor(
+        message: string,
+        code: string,
+        statusCode: number
+    ) {
+        super(message, code, statusCode);
+    }
+}
