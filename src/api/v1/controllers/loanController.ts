@@ -18,7 +18,7 @@ export const createLoanHandler = async (
 
 // GET ALL LOANS
 export const getAllLoansHandler = async (
-  req: Request,
+  _req: Request,
   res: Response,
   next: NextFunction
 ): Promise<void> => {
@@ -37,7 +37,8 @@ export const getLoanByIdHandler = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    const loan = await service.getLoanById(req.params.id);
+    const id = Number(req.params.id);
+    const loan = await service.getLoanById(id);
     res.status(HTTP_STATUS.OK).json(loan);
   } catch (e) {
     next(e);
@@ -46,12 +47,21 @@ export const getLoanByIdHandler = async (
 
 // UPDATE LOAN
 export const updateLoanHandler = async (
-  req: Request<{ id: string }, {}, Partial<{ applicant: string; amount: number; status: string }>>,
+  req: Request<
+    { id: string },
+    {},
+    Partial<{
+      applicant: string;
+      amount: number;
+      status: "pending" | "under_review" | "approved" | "rejected" | "flagged";
+    }>
+  >,
   res: Response,
   next: NextFunction
 ): Promise<void> => {
   try {
-    const loan = await service.updateLoan(req.params.id, req.body);
+    const id = Number(req.params.id);
+    const loan = await service.updateLoan(id, req.body);
     res.status(HTTP_STATUS.OK).json(loan);
   } catch (e) {
     next(e);
@@ -65,7 +75,8 @@ export const deleteLoanHandler = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    await service.deleteLoan(req.params.id);
+    const id = Number(req.params.id);
+    await service.deleteLoan(id);
     res.status(HTTP_STATUS.OK).json({ message: "Loan deleted" });
   } catch (e) {
     next(e);
