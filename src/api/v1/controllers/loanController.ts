@@ -18,7 +18,7 @@ export const createLoanHandler = async (
 
 // GET ALL LOANS
 export const getAllLoansHandler = async (
-  _req: Request,
+  req: Request,
   res: Response,
   next: NextFunction
 ): Promise<void> => {
